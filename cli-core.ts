@@ -5,8 +5,7 @@ export class CliCore {
     private ytMachine: YtMachine;
 
     constructor(private args: CliCoreType) {
-        this.ytMachine = new YtMachine();
-        
+        this.ytMachine = new YtMachine(args.jsonFile, args.outDir);
     }
 
     executeArgs() {

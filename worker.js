@@ -32,7 +32,16 @@ function getTitle(link) {
 
 function downloadMp3(link, title, outdir) {
     return new Promise((resolve, reject) => {
-        exec(`yt-dlp -o "${outdir}/${title}.mp3" -x --audio-format mp3 --audio-quality 0 ${link}`, (err) => {
+        const command = [
+            "yt-dlp",
+            `-o "${outdir}/${title}.mp3"`,
+            "-x",
+            "--audio-format mp3",
+            "--audio-quality 0",
+            link
+        ].join(" ")
+
+        exec(command, (err) => {
             if (err) {
                 console.error(err); reject(err);
                 reject(err);

@@ -1,32 +1,32 @@
 import { readFileSync, writeFileSync, existsSync } from "fs";
 import { Worker } from "worker_threads";
 
-const LINKS_FILE = "links.json";
-
 export class YtMachine {
     private outDir: string
+    private jsonFile: string
 
-    constructor(outDir = "files") {
+    constructor(jsonFile = "links.json", outDir = "files") {
         this.outDir = outDir;
+        this.jsonFile = jsonFile;
     }
 
     saveLink(link: string) {
-        const links: string[] = existsSync(LINKS_FILE)
-            ? JSON.parse(readFileSync(LINKS_FILE, "utf-8"))
+        const links: string[] = existsSync(this.jsonFile)
+            ? JSON.parse(readFileSync(this.jsonFile, "utf-8"))
             : [];
 
         links.push(link);
-        writeFileSync(LINKS_FILE, JSON.stringify(links, null, 2));
+        writeFileSync(this.jsonFile, JSON.stringify(links, null, 2));
         console.log(`Link saved: ${link}`);
     }
 
     executeDownload() {
-        if (!existsSync(LINKS_FILE)) {
+        if (!existsSync(this.jsonFile)) {
             console.log("No links to download.");
             return;
         }
 
-        const links: string[] = JSON.parse(readFileSync(LINKS_FILE, "utf-8"));
+        const links: string[] = JSON.parse(readFileSync(this.jsonFile, "utf-8"));
         if (links.length === 0) {
             console.log("No links to download.");
             return;
