@@ -1,0 +1,18 @@
+services:
+
+  yt-downloader:
+    build:
+      context: .
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+    environment:
+      NODE_ENV: development
+      REDIS_URL: redis://redis:6379
+
+volumes:
+  redis-data:

@@ -2,3 +2,5 @@ files
 node_modules
 dist
 DS_Store
+cookies.txt
+*.cookies.txt

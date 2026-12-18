@@ -1,18 +1,26 @@
-#! /usr/bin/env node
-import { Command } from "commander";
-import { CliCore } from "./cli-core.js";
-import { CliCoreType } from "./types.js";
+import { runWorker } from './downloader';
+import express from 'express';
 
-const program = new Command();
+const app = express();
+const port = 3000;
 
-program
-    .option("-s, --save-link <link>", "Save the YouTube link for later download")
-    .option("-d, --execute-download", "Execute the download of the saved YouTube link")
-    .option("-o, --out-dir <dir>", "Specify the output directory for downloaded files", "./files")
-    .option("-j, --json-file <file>", "Specify the JSON file to store links", "./links.json");
+app.get('/download', async (req, res) => {
+    const link = req.query.link as string;
+    const outdir = req.query.outdir as string || "files";
 
-program.parse(process.argv);
+    if (!link) {
+        return res.status(400).send('Missing "link" query parameter.');
+    }
 
-const options = program.opts() as CliCoreType;
-const cliCore = new CliCore(options);
-cliCore.executeArgs();
+    try {
+        await runWorker(link, outdir);
+        res.send(`Download initiated for: ${link}`);
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Error initiating download.');
+    }
+});
+
+app.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
+});
